@@ -115,7 +115,7 @@
       margin-bottom: 11px;
     }
 
-    textarea { resize: vertical; min-height: 92px; }
+    textarea { resize: vertical; min-height: 88px; }
 
     .grid-2 {
       display: grid;
@@ -235,6 +235,19 @@
     .md-body ul, .md-body ol { margin: 0 0 10px; padding-left: 20px; }
     .md-body li { margin-bottom: 5px; }
 
+    .md-preview-box {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
     .carousel-track {
       display: flex;
       gap: 10px;
@@ -245,7 +258,7 @@
     }
 
     .slide-card {
-      flex: 0 0 210px;
+      flex: 0 0 220px;
       scroll-snap-align: start;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -258,7 +271,7 @@
 
     .slide-card img {
       width: 100%;
-      height: 160px;
+      height: 150px;
       object-fit: cover;
       display: block;
       cursor: zoom-in;
@@ -266,16 +279,26 @@
     }
 
     .slide-pdf {
-      height: 160px;
+      height: 150px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       padding: 12px;
       text-align: center;
+    }
+
+    .slide-note-input {
+      border: none;
+      border-top: 1px solid var(--border);
+      border-radius: 0;
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 13px;
+      background: #fafafa;
     }
 
     .slide-footer {
@@ -414,11 +437,13 @@
       font-size: 14px;
       color: var(--text);
       font-weight: 400;
+      cursor: pointer;
     }
 
     .check-row input { width: 18px; height: 18px; margin: 0; }
     .muted { color: var(--muted); font-size: 13px; }
     .small-hint { font-size: 12px; color: var(--muted); margin: -6px 0 11px; }
+    details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -426,7 +451,7 @@
 <header>
   <h1>LinkedIn Analyzer</h1>
   <div class="header-actions">
-    <button class="btn btn-sm btn-accent-soft" id="headerExportBtn">Export .md</button>
+    <button class="btn btn-sm btn-primary" id="headerExportBtn">Export .md</button>
     <button class="btn btn-sm" id="openSettingsBtn">Settings</button>
   </div>
 </header>
@@ -458,14 +483,14 @@
       <label for="postTextInput">Post Text</label>
       <textarea id="postTextInput" rows="6" placeholder="Paste the LinkedIn post text here..."></textarea>
 
-      <label for="fileInput">Slide Screenshots, Images, or Carousel PDF (tap to add from Photos / Files)</label>
+      <label for="fileInput">Slide Screenshots, Images, or Carousel PDF (optional)</label>
       <input id="fileInput" type="file" multiple accept="image/*,.pdf" style="margin-bottom: 8px; font-size: 14px;" />
-      <div class="small-hint" id="fileSizeHint">Tip: On a laptop, you can also paste a screenshot directly with Ctrl+V / Cmd+V.</div>
+      <div class="small-hint" id="fileSizeHint">Add screenshots for Gemini Vision or to record slide filenames and notes inside your .md export. On desktop, Ctrl+V / Cmd+V pastes images directly.</div>
       <div id="mediaPreview" class="carousel-track"></div>
     </div>
 
     <div class="card">
-      <label>Output Mode</label>
+      <label>Target Task (used for both AI-Ready .md export and Gemini API)</label>
       <div class="segmented" id="modeGroup">
         <button type="button" data-mode="Structured Critique">Critique</button>
         <button type="button" data-mode="Comment Draft">Comment</button>
@@ -478,14 +503,20 @@
       <label for="tagsInput">Tags (comma-separated, optional)</label>
       <input id="tagsInput" type="text" placeholder="immersion cooling, EV fluids, refining" />
 
+      <label class="check-row">
+        <input type="checkbox" id="includePromptChk" checked />
+        Include AI Prompt Instructions inside exported .md (upload to any AI tool)
+      </label>
+
       <div class="grid-2">
-        <button id="analyzeBtn" class="btn btn-primary">Run Gemini</button>
-        <button id="saveLocalBtn" class="btn">Save to Archive</button>
+        <button id="exportMdBtn1" class="btn btn-primary">Export AI-Ready .md</button>
+        <button id="copyPromptBtn1" class="btn btn-accent-soft">Copy .md for Any AI</button>
       </div>
       <div class="grid-2" style="margin-top: 8px;">
-        <button id="exportMdBtn1" class="btn btn-accent-soft">Export .md File</button>
-        <button id="clearFormBtn" class="btn btn-danger">Clear Current</button>
+        <button id="analyzeBtn" class="btn">Run Gemini API</button>
+        <button id="saveLocalBtn" class="btn">Save to Archive</button>
       </div>
+      <button id="clearFormBtn" class="btn btn-danger" style="margin-top: 8px;">Clear Current Workspace</button>
     </div>
   </section>
 
@@ -515,7 +546,7 @@
         <h2>Bulk Verbatim Comments Paste</h2>
         <span class="muted">Optional fast paste</span>
       </div>
-      <textarea id="bulkCommentsInput" rows="5" placeholder="Or paste multiple copied comments directly here. Everything here is preserved verbatim in the .md export and sent to Gemini."></textarea>
+      <textarea id="bulkCommentsInput" rows="5" placeholder="Or paste multiple copied comments directly here. Everything here is preserved verbatim in the exported .md file."></textarea>
     </div>
 
     <div class="card">
@@ -531,32 +562,49 @@
   <section id="tab-output" class="tab-panel">
     <div class="card">
       <div class="card-header">
-        <h2>Export Markdown Output</h2>
+        <h2>Universal .md Export (Works With Any AI Tool)</h2>
       </div>
+      <label class="check-row">
+        <input type="checkbox" id="includePromptChk2" checked />
+        Include AI Prompt Instructions block at top of .md file
+      </label>
       <div class="grid-2">
         <button id="exportMdBtn2" class="btn btn-primary">Download .md File</button>
-        <button id="copyMdBtn" class="btn">Copy Full .md</button>
+        <button id="copyMdBtn" class="btn btn-accent-soft">Copy Full .md</button>
       </div>
-      <button id="shareMdBtn" class="btn btn-accent-soft" style="margin-top: 8px; display: none;">Share / Save .md (iOS Files)</button>
-      <div class="small-hint" style="margin-top: 8px; margin-bottom: 0;">Includes post metadata, post text, attached slide filenames, your notes, critique, comment drafts, and all verbatim comments.</div>
+      <button id="shareMdBtn" class="btn" style="margin-top: 8px; display: none;">Share / Save .md (iOS Files)</button>
+      <div class="small-hint" style="margin-top: 8px;">Drop the exported .md file (plus any slide images) into ChatGPT, Claude, Grok, Gemini, Copilot, or a local LLM. No API key required.</div>
+
+      <details id="mdPreviewDetails">
+        <summary>Preview .md output before downloading</summary>
+        <div id="mdPreviewBox" class="md-preview-box"></div>
+      </details>
     </div>
 
-    <div id="outputEmpty" class="card muted">Run Gemini from the Input tab to generate a critique or comment draft. You can still export the post and verbatim comments to .md right now.</div>
-
-    <div id="critiqueCard" class="card" style="display: none;">
+    <div class="card">
       <div class="card-header">
         <h2>Structured Critique</h2>
-        <button class="btn btn-sm" id="copyCritiqueBtn">Copy</button>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-sm" id="toggleEditCritiqueBtn">Edit / Paste</button>
+          <button class="btn btn-sm" id="copyCritiqueBtn">Copy</button>
+        </div>
       </div>
-      <div id="critiqueBody" class="md-body"></div>
+      <div id="critiqueEmpty" class="muted">No critique yet. Run Gemini API, or tap Edit / Paste to store output from any external AI tool.</div>
+      <div id="critiqueBody" class="md-body" style="display: none;"></div>
+      <textarea id="critiqueEditor" rows="7" placeholder="Paste critique from ChatGPT, Claude, Grok, Copilot, or Gemini here..." style="display: none; margin-top: 8px;"></textarea>
     </div>
 
-    <div id="draftCard" class="card" style="display: none;">
+    <div class="card">
       <div class="card-header">
         <h2>Comment Drafts</h2>
-        <button class="btn btn-sm" id="copyDraftBtn">Copy</button>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-sm" id="toggleEditDraftBtn">Edit / Paste</button>
+          <button class="btn btn-sm" id="copyDraftBtn">Copy</button>
+        </div>
       </div>
-      <div id="draftBody" class="md-body"></div>
+      <div id="draftEmpty" class="muted">No comment drafts yet. Run Gemini API, or tap Edit / Paste to store drafts from any external AI tool.</div>
+      <div id="draftBody" class="md-body" style="display: none;"></div>
+      <textarea id="draftEditor" rows="6" placeholder="Paste comment drafts from ChatGPT, Claude, Grok, Copilot, or Gemini here..." style="display: none; margin-top: 8px;"></textarea>
     </div>
   </section>
 
@@ -572,7 +620,7 @@
           <input id="importJsonInput" type="file" accept=".json" style="display: none;" />
         </label>
       </div>
-      <div class="small-hint" style="margin-top: 8px; margin-bottom: 0;">Archive is stored locally in this browser (text and metadata only; screenshots stay in memory during the active session).</div>
+      <div class="small-hint" style="margin-top: 8px; margin-bottom: 0;">Archive is stored locally in this browser. Export .md anytime for permanent files.</div>
     </div>
     <div id="archiveList"></div>
   </section>
@@ -582,7 +630,7 @@
 <nav class="bottom-nav">
   <button class="active" data-tab="input"><span>Input</span><span class="badge" id="navMediaBadge">0</span></button>
   <button data-tab="comments"><span>Comments</span><span class="badge" id="navCommentsBadge">0</span></button>
-  <button data-tab="output"><span>Output</span><span class="badge" id="navOutputBadge">0</span></button>
+  <button data-tab="output"><span>Export / AI</span><span class="badge" id="navOutputBadge">0</span></button>
   <button data-tab="archive"><span>Archive</span><span class="badge" id="navArchiveBadge">0</span></button>
 </nav>
 
@@ -594,13 +642,14 @@
       <button class="btn btn-sm btn-primary" id="closeSettingsBtn">Done</button>
     </div>
 
-    <label for="apiKeyInput">Your Gemini API Key</label>
+    <div class="small-hint" style="margin-top: 0;">Exporting AI-ready .md files works with zero API key. Configure Gemini API below only if you want one-tap analysis inside this page.</div>
+
+    <label for="apiKeyInput">Optional: Gemini API Key</label>
     <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
     <label class="check-row">
       <input type="checkbox" id="rememberKeyChk" checked />
-      Save API key in this browser (uncheck on shared devices)
+      Save API key in this browser (uncheck on shared or office devices)
     </label>
-    <div class="small-hint">Your key is sent only to Google's Gemini API (generativelanguage.googleapis.com).</div>
 
     <label for="modelSelect">Gemini Model</label>
     <div style="display: flex; gap: 6px; margin-bottom: 11px;">
@@ -613,7 +662,7 @@
       <button id="loadModelsBtn" type="button" class="btn btn-sm" style="white-space: nowrap; min-height: 44px;">Load Models</button>
     </div>
     <input id="customModelInput" type="text" placeholder="Enter exact Gemini API model ID" style="display: none;" />
-    <div class="small-hint" id="modelHint">Tap Load Models after entering your API key to fetch every model enabled for your key.</div>
+    <div class="small-hint" id="modelHint">Tap Load Models after entering your API key to fetch models enabled for your key.</div>
 
     <label class="check-row">
       <input type="checkbox" id="sendImagesChk" checked />
@@ -625,7 +674,7 @@
     </label>
     <label class="check-row">
       <input type="checkbox" id="autoSaveChk" checked />
-      Auto-save to browser archive after analysis
+      Auto-save to browser archive after analysis or export
     </label>
 
     <label for="readerProxyInput">Optional Quick-Fetch Reader Prefix</label>
@@ -651,7 +700,7 @@
     "Write in plain, direct English. Keep sentences short and concrete.",
     "Do not use em dashes, hype, consulting jargon, or filler openings.",
     "",
-    "Analyze the LinkedIn post text, any attached slide or image screenshots, and captured comments.",
+    "Analyze the LinkedIn post text, any attached slide or image screenshots, and verbatim comments.",
     "Separate fact, inference, and opinion clearly. Do not invent facts or data not present in the source.",
     "",
     "Output structure:",
@@ -685,7 +734,9 @@
     comments: [],
     critique: "",
     draft: "",
-    lastModel: ""
+    lastModel: "",
+    editingCritique: false,
+    editingDraft: false
   };
 
   const $ = (id) => document.getElementById(id);
@@ -792,7 +843,16 @@
     document.querySelectorAll("nav.bottom-nav button").forEach((b) => b.classList.remove("active"));
     $(`tab-${name}`).classList.add("active");
     document.querySelector(`nav.bottom-nav button[data-tab="${name}"]`).classList.add("active");
+    if (name === "output") {
+      refreshMarkdownPreview();
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function syncPromptCheckboxes(checked) {
+    $("includePromptChk").checked = checked;
+    $("includePromptChk2").checked = checked;
+    refreshMarkdownPreview();
   }
 
   function loadSettings() {
@@ -813,6 +873,7 @@
       if (typeof saved.sendImages === "boolean") $("sendImagesChk").checked = saved.sendImages;
       if (typeof saved.includeComments === "boolean") $("includeCommentsChk").checked = saved.includeComments;
       if (typeof saved.autoSave === "boolean") $("autoSaveChk").checked = saved.autoSave;
+      if (typeof saved.includePrompt === "boolean") syncPromptCheckboxes(saved.includePrompt);
       if (saved.readerProxy !== undefined) $("readerProxyInput").value = saved.readerProxy;
     } catch {
       // Ignore storage errors
@@ -829,6 +890,7 @@
         sendImages: $("sendImagesChk").checked,
         includeComments: $("includeCommentsChk").checked,
         autoSave: $("autoSaveChk").checked,
+        includePrompt: $("includePromptChk").checked,
         readerProxy: $("readerProxyInput").value.trim()
       };
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
@@ -888,6 +950,7 @@
           name: file.name || "pasted_image.png",
           mime: file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/png"),
           size: file.size || 0,
+          note: "",
           base64,
           dataUrl
         });
@@ -910,6 +973,11 @@
     }
   }
 
+  function updateAttachmentNote(id, value) {
+    const att = state.attachments.find((a) => a.id === id);
+    if (att) att.note = value;
+  }
+
   function removeAttachment(id) {
     state.attachments = state.attachments.filter((a) => a.id !== id);
     renderAttachments();
@@ -921,9 +989,9 @@
     if (state.attachments.length) {
       $("fileSizeHint").textContent =
         `${state.attachments.length} file(s) attached (${totalMb.toFixed(1)} MB total).` +
-        (totalMb > 15 ? " Warning: keep total under 18 MB for Gemini inline REST uploads." : "");
+        (totalMb > 15 ? " Keep under 18 MB for Gemini inline API uploads." : "");
     } else {
-      $("fileSizeHint").textContent = "Tip: On a laptop, you can also paste a screenshot directly with Ctrl+V / Cmd+V.";
+      $("fileSizeHint").textContent = "Add screenshots for Gemini Vision or to record slide filenames and notes inside your .md export. On desktop, Ctrl+V / Cmd+V pastes images directly.";
     }
 
     if (!state.attachments.length) {
@@ -940,6 +1008,13 @@
         return `
           <div class="slide-card">
             ${body}
+            <input
+              type="text"
+              class="slide-note-input"
+              placeholder="Optional slide note / key numbers..."
+              value="${escapeHtml(a.note || "")}"
+              oninput="updateAttachmentNote('${a.id}', this.value)"
+            />
             <div class="slide-footer">
               <span class="slide-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</span>
               <button class="btn btn-sm btn-danger" style="min-height: 26px; padding: 2px 7px;" onclick="removeAttachment('${a.id}')">X</button>
@@ -993,46 +1068,98 @@
       postText: $("postTextInput").value.trim(),
       userAngle: $("angleInput").value.trim(),
       tags: $("tagsInput").value.trim(),
+      mode: state.mode,
       comments: state.comments.map((c) => ({ ...c })),
       bulkComments: $("bulkCommentsInput").value.trim(),
-      attachmentNames: state.attachments.map((a) => a.name),
+      attachmentNotes: state.attachments.map((a) => ({ name: a.name, note: (a.note || "").trim() })),
       critique: state.critique,
       draft: state.draft,
-      model: state.lastModel || getSelectedModel(),
+      model: state.lastModel || "",
       updatedAt: new Date().toISOString()
     };
   }
 
-  function buildMarkdown(rec) {
+  function buildAiPromptBlock(rec) {
+    const mode = rec.mode || "Both";
     const lines = [
-      `# ${rec.author || "LinkedIn Post Analysis"}`,
+      "## Instructions for Any AI Tool",
       "",
-      `- **Exported (UTC):** ${rec.updatedAt}`,
-      `- **Post Date:** ${rec.datePublished || "Not specified"}`,
-      `- **URL:** ${rec.url || "Not specified"}`,
-      `- **Tags:** ${rec.tags || "None"}`,
-      `- **Model:** ${rec.critique || rec.draft ? rec.model : "Not analyzed yet"}`,
+      "Process the LinkedIn post, slide notes (and any companion screenshots or PDFs uploaded alongside this file), and verbatim comments below.",
+      "",
+      "### Writing and Reasoning Rules",
+      "- Write in plain, direct English with short, concrete sentences.",
+      "- Separate fact, inference, and opinion clearly. Do not invent facts, standards, or numbers not present in the source.",
+      "- Do not use em dashes. Use periods or commas instead.",
+      "- Avoid empty praise, hype, consulting jargon, or formulaic AI phrasing.",
       ""
     ];
 
-    lines.push("## Post Text", "", rec.postText || "(No post text entered)", "");
+    if (mode === "Structured Critique" || mode === "Both") {
+      lines.push(
+        "### Deliverable 1: Structured Critique",
+        "1. Core Claim: State the main thesis in 2 to 3 plain sentences.",
+        "2. Evidence Check: List concrete data, standards, or numbers cited, and flag unsupported claims.",
+        "3. Gaps and Blind Spots: Identify missing boundary conditions, trade-offs, cost factors, or technical constraints.",
+        "4. Comment Thread Signal: Note the sharpest technical agreements, pushbacks, or questions from the verbatim comments.",
+        "5. Verdict: One short paragraph stating what holds up and what does not.",
+        ""
+      );
+    }
 
-    if (rec.attachmentNames && rec.attachmentNames.length) {
-      lines.push("## Attached Visuals / Files", "");
-      rec.attachmentNames.forEach((name) => lines.push(`- ${name}`));
+    if (mode === "Comment Draft" || mode === "Both") {
+      const heading = mode === "Both" ? "### Deliverable 2: LinkedIn Comment Drafts" : "### Deliverable: LinkedIn Comment Drafts";
+      lines.push(
+        heading,
+        "- Do not summarize the original post and do not open with empty praise.",
+        "- Keep each option short (3 to 6 sentences) and intellectually dense.",
+        "- Incorporate the user's angle/notes if provided.",
+        "- Provide two distinct options:",
+        "  - Option 1: Technical qualification or trade-off.",
+        "  - Option 2: Sharp follow-up question or practical implication.",
+        ""
+      );
+    }
+
+    return lines.join("\n");
+  }
+
+  function buildMarkdown(rec, includePromptOverride = null) {
+    const includePrompt = includePromptOverride === null ? $("includePromptChk").checked : includePromptOverride;
+    const lines = [
+      "---",
+      `title: "${(rec.author || "LinkedIn Post").replace(/"/g, "'")}"`,
+      `source_url: "${(rec.url || "").replace(/"/g, "'")}"`,
+      `post_date: "${(rec.datePublished || "").replace(/"/g, "'")}"`,
+      `exported_utc: "${rec.updatedAt}"`,
+      `requested_task: "${rec.mode || "Both"}"`,
+      `tags: "${(rec.tags || "").replace(/"/g, "'")}"`,
+      "---",
+      "",
+      `# LinkedIn Post: ${rec.author || "Unknown Author"}`,
+      ""
+    ];
+
+    if (includePrompt) {
+      lines.push(buildAiPromptBlock(rec), "---", "");
+    }
+
+    lines.push("## Source Post Text", "", rec.postText || "(No post text entered)", "");
+
+    const attList = rec.attachmentNotes || (rec.attachmentNames || []).map((n) => ({ name: n, note: "" }));
+    if (attList.length) {
+      lines.push("## Attached Visuals / Slide Notes", "");
+      attList.forEach((item, idx) => {
+        if (item.note) {
+          lines.push(`${idx + 1}. **${item.name}** - ${item.note}`);
+        } else {
+          lines.push(`${idx + 1}. **${item.name}** (upload alongside this .md file if inspecting visuals)`);
+        }
+      });
       lines.push("");
     }
 
     if (rec.userAngle) {
-      lines.push("## My Angle / Notes", "", rec.userAngle, "");
-    }
-
-    if (rec.critique) {
-      lines.push("## Structured Critique", "", rec.critique, "");
-    }
-
-    if (rec.draft) {
-      lines.push("## Comment Drafts", "", rec.draft, "");
+      lines.push("## My Angle / Focus Questions", "", rec.userAngle, "");
     }
 
     lines.push("## Verbatim Comments", "");
@@ -1053,11 +1180,34 @@
       }
     }
 
+    if (rec.critique) {
+      lines.push("---", "", "## Structured Critique", "", rec.critique, "");
+    }
+
+    if (rec.draft) {
+      lines.push("## Comment Drafts", "", rec.draft, "");
+    }
+
     return lines.join("\n").trim() + "\n";
+  }
+
+  function refreshMarkdownPreview() {
+    if ($("mdPreviewDetails").open) {
+      $("mdPreviewBox").textContent = buildMarkdown(collectCurrentRecord());
+    }
   }
 
   function exportMarkdownFile(record) {
     const rec = record || collectCurrentRecord();
+    if (!rec.postText && !rec.url && !rec.comments.length && !rec.bulkComments && !rec.critique && !rec.draft) {
+      showBanner("Add post text, URL, or comments before exporting.", "err");
+      return;
+    }
+
+    if (!record && $("autoSaveChk").checked) {
+      saveToArchive(true);
+    }
+
     const md = buildMarkdown(rec);
     const datePrefix = (rec.updatedAt || new Date().toISOString()).slice(0, 10);
     const filename = `${datePrefix}_${slugify(rec.author)}_linkedin.md`;
@@ -1071,7 +1221,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showBanner(`Exported ${filename}`, "ok");
+    showBanner(`Exported ${filename}. Upload it to any AI tool to process.`, "ok");
   }
 
   async function shareMarkdownFile(record) {
@@ -1125,7 +1275,7 @@
       const bodySplit = txt.split("Markdown Content:");
       const body = (bodySplit.length > 1 ? bodySplit[1] : txt).trim();
       $("postTextInput").value = body;
-      showBanner("Fetched text via reader. Review and clean up any extra page text before analyzing.", "ok");
+      showBanner("Fetched text via reader. Review and clean up any extra page text before exporting or analyzing.", "ok");
     } catch (err) {
       showBanner(`Quick Fetch blocked (${err.message}). Paste the post text and comments directly instead.`, "err");
     } finally {
@@ -1140,6 +1290,11 @@
       `DATE: ${rec.datePublished || "Unknown"}`,
       `POST TEXT:\n${rec.postText || "(No text pasted; inspect attached screenshots or PDFs)"}`
     ];
+
+    const notesWithText = (rec.attachmentNotes || []).filter((a) => a.note);
+    if (notesWithText.length) {
+      parts.push("SLIDE NOTES:\n" + notesWithText.map((a) => `- ${a.name}: ${a.note}`).join("\n"));
+    }
 
     if ($("includeCommentsChk").checked) {
       const commentLines = [];
@@ -1211,31 +1366,59 @@
 
   function renderOutput() {
     let count = 0;
-    if (state.critique) {
-      $("critiqueCard").style.display = "block";
-      $("critiqueBody").innerHTML = renderSimpleMarkdown(state.critique);
-      count++;
-    } else {
-      $("critiqueCard").style.display = "none";
-    }
 
-    if (state.draft) {
-      $("draftCard").style.display = "block";
-      $("draftBody").innerHTML = renderSimpleMarkdown(state.draft);
-      count++;
-    } else {
-      $("draftCard").style.display = "none";
-    }
-
-    $("outputEmpty").style.display = count ? "none" : "block";
+    if (state.critique) count++;
+    if (state.draft) count++;
     $("navOutputBadge").textContent = count;
+
+    // Critique view vs editor
+    if (state.editingCritique) {
+      $("critiqueEmpty").style.display = "none";
+      $("critiqueBody").style.display = "none";
+      $("critiqueEditor").style.display = "block";
+      $("critiqueEditor").value = state.critique;
+      $("toggleEditCritiqueBtn").textContent = "Save";
+    } else {
+      $("critiqueEditor").style.display = "none";
+      $("toggleEditCritiqueBtn").textContent = "Edit / Paste";
+      if (state.critique) {
+        $("critiqueEmpty").style.display = "none";
+        $("critiqueBody").style.display = "block";
+        $("critiqueBody").innerHTML = renderSimpleMarkdown(state.critique);
+      } else {
+        $("critiqueEmpty").style.display = "block";
+        $("critiqueBody").style.display = "none";
+      }
+    }
+
+    // Draft view vs editor
+    if (state.editingDraft) {
+      $("draftEmpty").style.display = "none";
+      $("draftBody").style.display = "none";
+      $("draftEditor").style.display = "block";
+      $("draftEditor").value = state.draft;
+      $("toggleEditDraftBtn").textContent = "Save";
+    } else {
+      $("draftEditor").style.display = "none";
+      $("toggleEditDraftBtn").textContent = "Edit / Paste";
+      if (state.draft) {
+        $("draftEmpty").style.display = "none";
+        $("draftBody").style.display = "block";
+        $("draftBody").innerHTML = renderSimpleMarkdown(state.draft);
+      } else {
+        $("draftEmpty").style.display = "block";
+        $("draftBody").style.display = "none";
+      }
+    }
+
+    refreshMarkdownPreview();
   }
 
   async function runGeminiAnalysis() {
     const apiKey = $("apiKeyInput").value.trim();
     if (!apiKey) {
       $("settingsModal").classList.add("open");
-      showBanner("Enter your Gemini API key in Settings first.", "err");
+      showBanner("No Gemini API key set. Enter a key in Settings, or use Export AI-Ready .md to process manually in any AI tool.", "err");
       return;
     }
 
@@ -1253,10 +1436,12 @@
       if (state.mode === "Structured Critique" || state.mode === "Both") {
         const prompt = buildUserPrompt(rec, "Structured Critique");
         state.critique = await callGeminiDirect(apiKey, modelId, CRITIQUE_INSTRUCTION, prompt);
+        state.editingCritique = false;
       }
       if (state.mode === "Comment Draft" || state.mode === "Both") {
         const prompt = buildUserPrompt(rec, "Comment Draft");
         state.draft = await callGeminiDirect(apiKey, modelId, COMMENT_INSTRUCTION, prompt);
+        state.editingDraft = false;
       }
       state.lastModel = modelId;
       renderOutput();
@@ -1268,7 +1453,7 @@
       switchTab("output");
       showBanner("Analysis complete. Tap Download .md File to save.", "ok");
     } catch (err) {
-      showBanner(`Gemini error: ${err.message}`, "err");
+      showBanner(`Gemini API unavailable (${err.message}). Use Export AI-Ready .md to process in another AI tool.`, "err");
     } finally {
       $("analyzeBtn").disabled = false;
     }
@@ -1383,11 +1568,17 @@
     $("angleInput").value = entry.userAngle || "";
     $("tagsInput").value = entry.tags || "";
     $("bulkCommentsInput").value = entry.bulkComments || "";
+    state.mode = entry.mode || "Both";
+    document.querySelectorAll("#modeGroup button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === state.mode);
+    });
     state.comments = (entry.comments || []).map((c) => ({ ...c }));
     state.attachments = [];
     state.critique = entry.critique || "";
     state.draft = entry.draft || "";
     state.lastModel = entry.model || "";
+    state.editingCritique = false;
+    state.editingDraft = false;
 
     renderAttachments();
     renderComments();
@@ -1424,12 +1615,15 @@
     state.critique = "";
     state.draft = "";
     state.lastModel = "";
+    state.editingCritique = false;
+    state.editingDraft = false;
     renderAttachments();
     renderComments();
     renderOutput();
     showBanner("Cleared current workspace.", "info");
   }
 
+  // --- Wire Events ---
   document.querySelectorAll("nav.bottom-nav button").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
@@ -1439,7 +1633,43 @@
       document.querySelectorAll("#modeGroup button").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.mode = btn.dataset.mode;
+      refreshMarkdownPreview();
     });
+  });
+
+  $("includePromptChk").addEventListener("change", (e) => {
+    syncPromptCheckboxes(e.target.checked);
+    saveSettings();
+  });
+  $("includePromptChk2").addEventListener("change", (e) => {
+    syncPromptCheckboxes(e.target.checked);
+    saveSettings();
+  });
+
+  $("mdPreviewDetails").addEventListener("toggle", refreshMarkdownPreview);
+
+  $("toggleEditCritiqueBtn").addEventListener("click", () => {
+    if (state.editingCritique) {
+      state.critique = $("critiqueEditor").value.trim();
+      state.editingCritique = false;
+      if ($("autoSaveChk").checked) saveToArchive(true);
+      showBanner("Saved critique.", "ok");
+    } else {
+      state.editingCritique = true;
+    }
+    renderOutput();
+  });
+
+  $("toggleEditDraftBtn").addEventListener("click", () => {
+    if (state.editingDraft) {
+      state.draft = $("draftEditor").value.trim();
+      state.editingDraft = false;
+      if ($("autoSaveChk").checked) saveToArchive(true);
+      showBanner("Saved comment drafts.", "ok");
+    } else {
+      state.editingDraft = true;
+    }
+    renderOutput();
   });
 
   $("fileInput").addEventListener("change", (e) => {
@@ -1493,6 +1723,7 @@
   $("exportMdBtn2").addEventListener("click", () => exportMarkdownFile());
   $("shareMdBtn").addEventListener("click", () => shareMarkdownFile());
 
+  $("copyPromptBtn1").addEventListener("click", () => copyText(buildMarkdown(collectCurrentRecord()), "AI-ready Markdown"));
   $("copyMdBtn").addEventListener("click", () => copyText(buildMarkdown(collectCurrentRecord()), "Full Markdown"));
   $("copyCritiqueBtn").addEventListener("click", () => copyText(state.critique, "Critique"));
   $("copyDraftBtn").addEventListener("click", () => copyText(state.draft, "Comment drafts"));
