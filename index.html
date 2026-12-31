@@ -501,6 +501,13 @@
       <label for="angleInput">Your angle, domain note, or question (optional)</label>
       <textarea id="angleInput" rows="3" placeholder="Example: Check if their heat recovery numbers assume ideal approach temperatures."></textarea>
 
+      <label class="check-row">
+        <input type="checkbox" id="intentChk" checked />
+        Read the author's intent and framing (step 3A)
+      </label>
+      <label for="curiosityInput">What made me curious (optional)</label>
+      <textarea id="curiosityInput" rows="2" style="min-height: 56px;" placeholder="Example: Why did the author choose the Moon?"></textarea>
+
       <label for="tagsInput">Tags (comma-separated, optional)</label>
       <input id="tagsInput" type="text" placeholder="immersion cooling, EV fluids, refining" />
 
@@ -597,6 +604,12 @@
           <input id="aiReplyFile" type="file" accept=".md,.txt,text/markdown,text/plain" style="display: none;" />
         </label>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Author Intent</h2></div>
+      <textarea id="intentInput" rows="5" placeholder="Fills from the AI reply: why this framing, what the author wants readers to feel, the evidence and confidence."></textarea>
+      <div class="small-hint" style="margin: 0;">A reading of the post, not a diagnosis of the person. Use it to choose your angle. Don't tell the author his motive.</div>
     </div>
 
     <div class="card">
@@ -764,6 +777,30 @@
     "11. Think out of box and revise the comment for new angle with logical extension, look for India specific angle/update on web/internet, then Present the final, publication-ready comment, including its word count and a concise explanation of why it is the preferred version."
   ].join("\n");
 
+  const STEP_3A = [
+    "3A. Author's intent and framing. Answer each point briefly:",
+    "   - Why this example, image or setting? What would be lost with an ordinary one?",
+    "   - What does the author want readers to feel, think or do?",
+    "   - What does the author want to be known for through this post?",
+    "   - Quote the author's own words that support each reading. Check for places where the author explains the framing directly.",
+    "   - Give the simplest other explanation, and rate confidence as high, medium or low.",
+    "   - What question would the author enjoy answering?",
+    "This is a reading of the post, not a diagnosis of the person. Do not guess private motives or emotional states. If the user noted what made them curious, address it."
+  ].join("\n");
+
+  const INTENT_DRAFT_RULES = [
+    "### Using step 3A in steps 7 to 11",
+    "- Draft A: a technical point.",
+    "- Draft B: responds to the author's intent or the user's curiosity.",
+    "- Draft C: an India angle or a wider implication, only if evidence supports it.",
+    "- In step 8, also rate whether the author would want to reply.",
+    "- Never tell the author what their motive is in any comment. Ask or build on the idea instead."
+  ].join("\n");
+
+  const phase1 = (intent) => (intent ? `${PHASE_1}\n${STEP_3A}` : PHASE_1);
+  const phase3 = (intent) => (intent ? `${PHASE_3}\n\n${INTENT_DRAFT_RULES}` : PHASE_3);
+  const formatRules = (intent) => (intent ? FORMAT_RULES.replace("- `## Draft A`", "- `## Author Intent` (step 3A)\n- `## Draft A`") : FORMAT_RULES);
+
   const GROUND_RULES = [
     "### Ground rules",
     "- Write in plain, direct English with short, concrete sentences. Do not use em dashes.",
@@ -789,8 +826,16 @@
   ].join("\n");
 
   const SYSTEM_BASE = "You are a rigorous technical and commercial reviewer who also drafts LinkedIn comments.";
-  const CRITIQUE_INSTRUCTION = [SYSTEM_BASE, GROUND_RULES, PHASE_1, PHASE_2, "Carry out steps 1 to 6 only. Label the output by step number."].join("\n\n");
-  const COMMENT_INSTRUCTION = [SYSTEM_BASE, GROUND_RULES, PHASE_1, PHASE_2, PHASE_3, "Use steps 1 to 6 as preparation. If an analysis of steps 1 to 6 is supplied, build on it. Output steps 7 to 11. Omit the Analysis heading.", FORMAT_RULES].join("\n\n");
+  const critiqueInstruction = (intent) => [SYSTEM_BASE, GROUND_RULES, phase1(intent), PHASE_2,
+    intent
+      ? "Carry out steps 1 to 6 only, including 3A. Reply under `## Analysis`, then put step 3A under `## Author Intent`."
+      : "Carry out steps 1 to 6 only. Label the output by step number."
+  ].join("\n\n");
+
+  const commentInstruction = (intent, needIntent) => [SYSTEM_BASE, GROUND_RULES, phase1(intent), PHASE_2, phase3(intent),
+    "Use steps 1 to 6 as preparation. If an analysis of steps 1 to 6 is supplied, build on it. Output steps 7 to 11. Omit the Analysis heading." + (intent && !needIntent ? " Omit the Author Intent heading, as it is supplied." : ""),
+    needIntent ? formatRules(intent) : FORMAT_RULES
+  ].join("\n\n");
 
   const state = {
     currentId: null,
@@ -801,6 +846,7 @@
     final: "",
     why: "",
     tool: "",
+    intent: "",
     history: [],
     comments: [],
     critique: "",
@@ -819,7 +865,7 @@
   }
 
   const RESULTS_MARK = "<!-- RESULTS -->";
-  const SECTIONS = { "analysis": "analysis", "draft a": "a", "draft b": "b", "draft c": "c", "ratings": "ratings", "hostile test": "hostile", "final comment": "final", "why this one": "why", "earlier versions": "ignore", "notes and earlier drafts": "ignore" };
+  const SECTIONS = { "analysis": "analysis", "author intent": "intent", "draft a": "a", "draft b": "b", "draft c": "c", "ratings": "ratings", "hostile test": "hostile", "final comment": "final", "why this one": "why", "earlier versions": "ignore", "notes and earlier drafts": "ignore" };
   const STOCK_PHRASES = ["great post", "thanks for sharing", "thank you for sharing", "insightful", "well said", "couldn't agree more", "game-changer", "game changer", "landscape", "leverage", "transformative", "here's the thing", "delve", "in today's", "it's not just", "food for thought", "in conclusion"];
 
   function parseAiReply(raw) {
@@ -829,7 +875,7 @@
     const found = {};
     let key = null;
     for (const line of text.split("\n")) {
-      const m = line.match(/^\s*(?:#{1,4}\s*(?:\*\*)?\s*(analysis|draft [abc]|ratings|hostile test|final comment|why this one|earlier versions|notes and earlier drafts)\b.*|\*\*\s*(analysis|draft [abc]|ratings|hostile test|final comment|why this one)\s*(?:\([^)]*\))?\s*:?\s*\*\*\s*:?)\s*$/i);
+      const m = line.match(/^\s*(?:#{1,4}\s*(?:\*\*)?\s*(analysis|author intent|draft [abc]|ratings|hostile test|final comment|why this one|earlier versions|notes and earlier drafts)\b.*|\*\*\s*(analysis|author intent|draft [abc]|ratings|hostile test|final comment|why this one)\s*(?:\([^)]*\))?\s*:?\s*\*\*\s*:?)\s*$/i);
       if (m) {
         key = SECTIONS[(m[1] || m[2]).toLowerCase()];
         found[key] = [];
@@ -851,10 +897,10 @@
   const hasWork = (r) => Boolean(r.final || (r.drafts || []).some(Boolean));
 
   function snapshotOf(r) {
-    return { at: new Date().toISOString(), tool: r.tool || r.model || r.lastModel || "", drafts: [...(r.drafts || ["", "", ""])], final: r.final || "", why: r.why || "", notes: r.draft || "" };
+    return { at: new Date().toISOString(), tool: r.tool || r.model || r.lastModel || "", drafts: [...(r.drafts || ["", "", ""])], final: r.final || "", why: r.why || "", intent: r.intent || "", notes: r.draft || "" };
   }
 
-  const versionKey = (v) => JSON.stringify([v.drafts, v.final, v.why, v.notes]);
+  const versionKey = (v) => JSON.stringify([v.drafts, v.final, v.why, v.notes, v.intent || ""]);
 
   function addVersion(list, v) {
     if (hasWork(v) && !list.some((x) => versionKey(x) === versionKey(v))) list.push(v);
@@ -877,7 +923,12 @@
       state.final = r.final || "";
       state.why = r.why || "";
       state.draft = "";
+      state.intent = "";
       $("confirmChk").checked = false;
+    }
+    if (r.intent) {
+      if (!newComments) keepVersion();
+      state.intent = r.intent;
     }
     state.tool = tool || "";
     if (r.analysis) state.critique = r.analysis;
@@ -942,6 +993,7 @@
   function renderWorkspace() {
     $("finalInput").value = state.final;
     $("whyInput").value = state.why;
+    $("intentInput").value = state.intent;
     $("aiToolInput").value = state.tool;
     renderDraftCards();
     renderHistory();
@@ -974,6 +1026,7 @@
     state.final = v.final || "";
     state.why = v.why || "";
     state.draft = v.notes || "";
+    state.intent = v.intent || "";
     state.tool = v.tool || "";
     $("confirmChk").checked = false;
     renderOutput();
@@ -1001,6 +1054,9 @@
     state.final = String(e.final || "");
     state.why = String(e.why || "");
     state.tool = String(e.tool || "");
+    state.intent = String(e.intent || "");
+    $("intentChk").checked = e.readIntent !== false;
+    $("curiosityInput").value = e.curiosity || "";
     state.history = Array.isArray(e.history) ? e.history.map((v) => ({ ...v })) : [];
     $("confirmChk").checked = false;
     $("aiReplyInput").value = "";
@@ -1381,6 +1437,9 @@
       final: state.final.trim(),
       why: state.why.trim(),
       tool: state.tool,
+      intent: state.intent.trim(),
+      readIntent: $("intentChk").checked,
+      curiosity: $("curiosityInput").value.trim(),
       history: state.history.map((v) => ({ ...v })),
       draft: state.draft,
       model: state.lastModel || "",
@@ -1390,12 +1449,14 @@
 
   function buildAiPromptBlock(rec) {
     const mode = rec.mode || "Both";
-    const parts = ["## Instructions for Any AI Tool", "", "Work through the steps below in order, using the post, slide notes, any files uploaded with this one, and the comments.", "", GROUND_RULES, "", PHASE_1, "", PHASE_2, ""];
+    const intent = rec.readIntent !== false;
+    const parts = ["## Instructions for Any AI Tool", "", "Work through the steps below in order, using the post, slide notes, any files uploaded with this one, and the comments.", "", GROUND_RULES, "", phase1(intent), "", PHASE_2, ""];
     if (mode !== "Structured Critique") {
-      parts.push(PHASE_3, "", FORMAT_RULES, "");
-      if (mode === "Comment Draft") parts.push("Keep the Analysis section brief, then give steps 7 to 11 in full.", "");
+      parts.push(phase3(intent), "", formatRules(intent), "");
+      if (mode === "Comment Draft") parts.push("Keep the Analysis section brief, then give the remaining headings in full.", "");
     } else {
       parts.push("Stop after step 6.", "");
+      if (intent) parts.push("Reply under `## Analysis`, then put step 3A under `## Author Intent`.", "");
     }
     return parts.join("\n");
   }
@@ -1439,6 +1500,10 @@
       lines.push("## My Angle / Focus Questions", "", rec.userAngle, "");
     }
 
+    if (rec.curiosity) {
+      lines.push("## What Made Me Curious", "", rec.curiosity, "");
+    }
+
     lines.push("## Verbatim Comments", "", coverageNote(rec), "");
     const hasStructured = rec.comments && rec.comments.length > 0;
     const hasBulk = Boolean(rec.bulkComments);
@@ -1459,10 +1524,11 @@
 
     const drafts = rec.drafts || [];
     const history = rec.history || [];
-    if (rec.critique || rec.draft || hasWork(rec) || history.length) {
+    if (rec.critique || rec.intent || rec.draft || hasWork(rec) || history.length) {
       lines.push("---", "", RESULTS_MARK, "");
       if (rec.tool) lines.push(`AI tool: ${rec.tool}`, "");
       if (rec.critique) lines.push("## Analysis", "", rec.critique, "");
+      if (rec.intent) lines.push("## Author Intent", "", rec.intent, "");
       drafts.forEach((d, i) => {
         if (d) lines.push(`## Draft ${"ABC"[i]}`, "", d, "");
       });
@@ -1479,6 +1545,7 @@
           });
           if (v.final) lines.push(`**Final:** ${v.final}`, "");
           if (v.why) lines.push(`**Why:** ${v.why}`, "");
+          if (v.intent) lines.push(`**Author intent:** ${v.intent.replace(/^#+\s*/gm, "")}`, "");
           if (v.notes) lines.push(`**Notes:** ${v.notes.replace(/^#+\s*/gm, "")}`, "");
         });
       }
@@ -1620,6 +1687,10 @@
       }
     }
 
+    if (rec.curiosity) {
+      parts.push(`WHAT MADE THE USER CURIOUS:\n${rec.curiosity}`);
+    }
+
     if (rec.userAngle) {
       parts.push(`USER ANGLE / NOTES TO INCORPORATE:\n${rec.userAngle}`);
     }
@@ -1679,7 +1750,7 @@
       .map((c) => `- ${c.web.title || "Source"}: ${c.web.uri}`);
     text += sources.length
       ? `\n\n## Sources returned by Google Search\n${[...new Set(sources)].join("\n")}`
-      : "\n\nNote: Gemini returned no web sources. Treat outside facts as unverified.";
+      : "\n\n## Sources returned by Google Search\n- None returned. Treat outside facts as unverified.";
     return text;
   }
 
@@ -1753,20 +1824,26 @@
     showBanner(`Calling ${modelId}...`, "info");
 
     try {
+      const intent = rec.readIntent;
+      const MARK = "\n\n## Sources returned by Google Search\n";
       if (state.mode === "Structured Critique" || state.mode === "Both") {
         const prompt = buildUserPrompt(rec, "Structured Critique");
-        const reply = await callGeminiDirect(apiKey, modelId, CRITIQUE_INSTRUCTION, prompt);
-        state.critique = reply.replace(/^\s*## Analysis\s*\n/i, "");
+        const [reply, sources] = (await callGeminiDirect(apiKey, modelId, critiqueInstruction(intent), prompt)).split(MARK);
+        const [analysis, ...rest] = reply.split(/^#{1,4}\s*Author Intent.*$/im);
+        keepVersion();
+        state.critique = analysis.replace(/^\s*## Analysis\s*\n/i, "").trim() + (sources ? MARK + sources : "");
+        state.intent = rest.join("\n").trim();
         state.editingCritique = false;
       }
       if (state.mode === "Comment Draft" || state.mode === "Both") {
+        const needIntent = intent && !(state.mode === "Both" && state.intent);
         let prompt = buildUserPrompt(rec, "Comment Draft");
-        if (state.mode === "Both") prompt += `\n\n---\n\nANALYSIS FROM STEPS 1 TO 6:\n${state.critique}`;
-        const answer = await callGeminiDirect(apiKey, modelId, COMMENT_INSTRUCTION, prompt);
-        // Keep the source list out of the last section.
-        const [reply, sources] = answer.split("\n\n## Sources returned by Google Search\n");
+        if (state.mode === "Both") prompt += `\n\n---\n\nANALYSIS FROM STEPS 1 TO 6:\n${state.critique}\n\n${state.intent}`;
+        const [reply, sources] = (await callGeminiDirect(apiKey, modelId, commentInstruction(intent, needIntent), prompt)).split(MARK);
+        const known = state.mode === "Both" ? state.intent : "";
         applyAiReply(reply, modelId);
-        if (sources) state.draft = `${state.draft}\n\n## Sources returned by Google Search\n${sources}`.trim();
+        if (known && !state.intent) state.intent = known;
+        if (sources) state.draft = `${state.draft}${MARK}${sources}`.trim();
         state.editingDraft = false;
       }
       state.lastModel = modelId;
@@ -1859,6 +1936,8 @@
             e.critique,
             e.draft,
             e.final,
+            e.intent,
+            e.curiosity,
             (e.drafts || []).join(" "),
             e.userAngle,
             e.bulkComments,
@@ -1988,6 +2067,10 @@
     runChecks();
     refreshMarkdownPreview();
   });
+  $("intentInput").addEventListener("input", (e) => { state.intent = e.target.value; refreshMarkdownPreview(); });
+  $("intentInput").addEventListener("change", autoSave);
+  $("intentChk").addEventListener("change", refreshMarkdownPreview);
+  $("curiosityInput").addEventListener("input", refreshMarkdownPreview);
   $("whyInput").addEventListener("input", (e) => { state.why = e.target.value; });
   $("aiToolInput").addEventListener("input", (e) => { state.tool = e.target.value; });
   ["finalInput", "whyInput"].forEach((id) => $(id).addEventListener("change", autoSave));
