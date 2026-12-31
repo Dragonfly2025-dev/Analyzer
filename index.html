@@ -123,10 +123,6 @@
       gap: 8px;
     }
 
-    @media (max-width: 520px) {
-      .grid-2.stack-mobile { grid-template-columns: 1fr; }
-    }
-
     .segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -153,4 +149,1424 @@
 
     .btn {
       width: 100%;
-      min-height:
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:active { background: var(--accent-hover); }
+
+    .btn-accent-soft {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .banner {
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #a7f3d0; }
+    .banner.err { background: var(--err-bg); color: var(--err-text); border: 1px solid #fecaca; }
+    .banner.info { background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.accent {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .md-body { font-size: 15px; word-wrap: break-word; }
+    .md-body h3, .md-body h4 { margin: 14px 0 6px; font-size: 15px; }
+    .md-body p { margin: 0 0 10px; }
+    .md-body ul, .md-body ol { margin: 0 0 10px; padding-left: 20px; }
+    .md-body li { margin-bottom: 5px; }
+
+    .carousel-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide-card {
+      flex: 0 0 210px;
+      scroll-snap-align: start;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      background: var(--bg);
+    }
+
+    .slide-pdf {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .slide-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .comment-item, .archive-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .item-head {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .comment-text {
+      white-space: pre-wrap;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .archive-preview {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 6px 0 10px;
+    }
+
+    .archive-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 0.7fr;
+      gap: 6px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    nav.bottom-nav button {
+      background: none;
+      border: none;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--accent);
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .badge {
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .check-row input { width: 18px; height: 18px; margin: 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .small-hint { font-size: 12px; color: var(--muted); margin: -6px 0 11px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>LinkedIn Analyzer</h1>
+  <div class="header-actions">
+    <button class="btn btn-sm btn-accent-soft" id="headerExportBtn">Export .md</button>
+    <button class="btn btn-sm" id="openSettingsBtn">Settings</button>
+  </div>
+</header>
+
+<main>
+  <div id="statusBanner" class="banner"></div>
+
+  <!-- TAB 1: INPUT & POST -->
+  <section id="tab-input" class="tab-panel active">
+    <div class="card">
+      <label for="urlInput">LinkedIn Post URL (optional)</label>
+      <div style="display: flex; gap: 6px; margin-bottom: 11px;">
+        <input id="urlInput" type="url" placeholder="https://www.linkedin.com/posts/..." style="margin-bottom: 0;" />
+        <button id="quickFetchBtn" class="btn btn-sm" style="white-space: nowrap; min-height: 44px;">Try Fetch</button>
+      </div>
+      <div class="small-hint">LinkedIn blocks most browser fetches. If Try Fetch fails, copy and paste the post below.</div>
+
+      <div class="grid-2">
+        <div>
+          <label for="authorInput">Author</label>
+          <input id="authorInput" type="text" placeholder="Author name" />
+        </div>
+        <div>
+          <label for="dateInput">Post Date (optional)</label>
+          <input id="dateInput" type="text" placeholder="2026-12-31" />
+        </div>
+      </div>
+
+      <label for="postTextInput">Post Text</label>
+      <textarea id="postTextInput" rows="6" placeholder="Paste the LinkedIn post text here..."></textarea>
+
+      <label for="fileInput">Slide Screenshots, Images, or Carousel PDF (tap to add from Photos / Files)</label>
+      <input id="fileInput" type="file" multiple accept="image/*,.pdf" style="margin-bottom: 8px; font-size: 14px;" />
+      <div class="small-hint" id="fileSizeHint">Tip: On a laptop, you can also paste a screenshot directly with Ctrl+V / Cmd+V.</div>
+      <div id="mediaPreview" class="carousel-track"></div>
+    </div>
+
+    <div class="card">
+      <label>Output Mode</label>
+      <div class="segmented" id="modeGroup">
+        <button type="button" data-mode="Structured Critique">Critique</button>
+        <button type="button" data-mode="Comment Draft">Comment</button>
+        <button type="button" data-mode="Both" class="active">Both</button>
+      </div>
+
+      <label for="angleInput">Your angle, domain note, or question (optional)</label>
+      <textarea id="angleInput" rows="3" placeholder="Example: Check if their heat recovery numbers assume ideal approach temperatures."></textarea>
+
+      <label for="tagsInput">Tags (comma-separated, optional)</label>
+      <input id="tagsInput" type="text" placeholder="immersion cooling, EV fluids, refining" />
+
+      <div class="grid-2">
+        <button id="analyzeBtn" class="btn btn-primary">Run Gemini</button>
+        <button id="saveLocalBtn" class="btn">Save to Archive</button>
+      </div>
+      <div class="grid-2" style="margin-top: 8px;">
+        <button id="exportMdBtn1" class="btn btn-accent-soft">Export .md File</button>
+        <button id="clearFormBtn" class="btn btn-danger">Clear Current</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VERBATIM COMMENTS -->
+  <section id="tab-comments" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Add Verbatim Comment</h2>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="cAuthorInput">Commenter Name</label>
+          <input id="cAuthorInput" type="text" placeholder="Name" />
+        </div>
+        <div>
+          <label for="cMetaInput">Role / Date / Likes (optional)</label>
+          <input id="cMetaInput" type="text" placeholder="2d | 14 likes" />
+        </div>
+      </div>
+      <label for="cTextInput">Exact Verbatim Comment</label>
+      <textarea id="cTextInput" rows="3" placeholder="Paste the exact comment text..."></textarea>
+      <button id="addCommentBtn" class="btn btn-primary">+ Add Comment</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Bulk Verbatim Comments Paste</h2>
+        <span class="muted">Optional fast paste</span>
+      </div>
+      <textarea id="bulkCommentsInput" rows="5" placeholder="Or paste multiple copied comments directly here. Everything here is preserved verbatim in the .md export and sent to Gemini."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Saved Verbatim Comments</h2>
+        <button id="clearCommentsBtn" class="btn btn-sm btn-danger">Clear List</button>
+      </div>
+      <div id="commentsList" class="muted">No structured comments added yet.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: OUTPUT & EXPORT -->
+  <section id="tab-output" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Export Markdown Output</h2>
+      </div>
+      <div class="grid-2">
+        <button id="exportMdBtn2" class="btn btn-primary">Download .md File</button>
+        <button id="copyMdBtn" class="btn">Copy Full .md</button>
+      </div>
+      <button id="shareMdBtn" class="btn btn-accent-soft" style="margin-top: 8px; display: none;">Share / Save .md (iOS Files)</button>
+      <div class="small-hint" style="margin-top: 8px; margin-bottom: 0;">Includes post metadata, post text, attached slide filenames, your notes, critique, comment drafts, and all verbatim comments.</div>
+    </div>
+
+    <div id="outputEmpty" class="card muted">Run Gemini from the Input tab to generate a critique or comment draft. You can still export the post and verbatim comments to .md right now.</div>
+
+    <div id="critiqueCard" class="card" style="display: none;">
+      <div class="card-header">
+        <h2>Structured Critique</h2>
+        <button class="btn btn-sm" id="copyCritiqueBtn">Copy</button>
+      </div>
+      <div id="critiqueBody" class="md-body"></div>
+    </div>
+
+    <div id="draftCard" class="card" style="display: none;">
+      <div class="card-header">
+        <h2>Comment Drafts</h2>
+        <button class="btn btn-sm" id="copyDraftBtn">Copy</button>
+      </div>
+      <div id="draftBody" class="md-body"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LOCAL ARCHIVE -->
+  <section id="tab-archive" class="tab-panel">
+    <div class="card">
+      <label for="archiveSearch">Search saved posts, critiques, drafts, or comments</label>
+      <input id="archiveSearch" type="search" placeholder="Search keyword or tag..." />
+      <div class="grid-2">
+        <button id="exportAllJsonBtn" class="btn btn-sm" style="width: 100%;">Backup Archive (.json)</button>
+        <label class="btn btn-sm" style="width: 100%; margin: 0; color: var(--text);">
+          Import Backup (.json)
+          <input id="importJsonInput" type="file" accept=".json" style="display: none;" />
+        </label>
+      </div>
+      <div class="small-hint" style="margin-top: 8px; margin-bottom: 0;">Archive is stored locally in this browser (text and metadata only; screenshots stay in memory during the active session).</div>
+    </div>
+    <div id="archiveList"></div>
+  </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="active" data-tab="input"><span>Input</span><span class="badge" id="navMediaBadge">0</span></button>
+  <button data-tab="comments"><span>Comments</span><span class="badge" id="navCommentsBadge">0</span></button>
+  <button data-tab="output"><span>Output</span><span class="badge" id="navOutputBadge">0</span></button>
+  <button data-tab="archive"><span>Archive</span><span class="badge" id="navArchiveBadge">0</span></button>
+</nav>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="card-header">
+      <h2>Settings</h2>
+      <button class="btn btn-sm btn-primary" id="closeSettingsBtn">Done</button>
+    </div>
+
+    <label for="apiKeyInput">Your Gemini API Key</label>
+    <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+    <label class="check-row">
+      <input type="checkbox" id="rememberKeyChk" checked />
+      Save API key in this browser (uncheck on shared devices)
+    </label>
+    <div class="small-hint">Your key is sent only to Google's Gemini API (generativelanguage.googleapis.com).</div>
+
+    <label for="modelSelect">Gemini Model</label>
+    <div style="display: flex; gap: 6px; margin-bottom: 11px;">
+      <select id="modelSelect" style="margin-bottom: 0;">
+        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        <option value="custom">Custom model ID...</option>
+      </select>
+      <button id="loadModelsBtn" type="button" class="btn btn-sm" style="white-space: nowrap; min-height: 44px;">Load Models</button>
+    </div>
+    <input id="customModelInput" type="text" placeholder="Enter exact Gemini API model ID" style="display: none;" />
+    <div class="small-hint" id="modelHint">Tap Load Models after entering your API key to fetch every model enabled for your key.</div>
+
+    <label class="check-row">
+      <input type="checkbox" id="sendImagesChk" checked />
+      Send attached screenshots / PDFs to Gemini Vision
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="includeCommentsChk" checked />
+      Include verbatim comments in Gemini analysis
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="autoSaveChk" checked />
+      Auto-save to browser archive after analysis
+    </label>
+
+    <label for="readerProxyInput">Optional Quick-Fetch Reader Prefix</label>
+    <input id="readerProxyInput" type="url" value="https://r.jina.ai/" />
+    <div class="small-hint">Used only when you tap Try Fetch. Leave default or enter your own CORS proxy.</div>
+  </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div id="lightboxModal" class="modal-backdrop">
+  <div style="width: 100%; max-width: 900px; text-align: center;">
+    <img id="lightboxImg" class="lightbox-img" alt="Zoomed slide" />
+    <button class="btn btn-sm" id="closeLightboxBtn" style="background: #fff;">Close</button>
+  </div>
+</div>
+
+<script>
+  const ARCHIVE_KEY = "li_standalone_archive_v1";
+  const SETTINGS_KEY = "li_standalone_settings_v1";
+
+  const CRITIQUE_INSTRUCTION = [
+    "You are a rigorous technical and commercial reviewer.",
+    "Write in plain, direct English. Keep sentences short and concrete.",
+    "Do not use em dashes, hype, consulting jargon, or filler openings.",
+    "",
+    "Analyze the LinkedIn post text, any attached slide or image screenshots, and captured comments.",
+    "Separate fact, inference, and opinion clearly. Do not invent facts or data not present in the source.",
+    "",
+    "Output structure:",
+    "1. Core Claim: State the main thesis in 2 to 3 plain sentences.",
+    "2. Evidence Check: List concrete data, standards, or numbers cited in the post or images, and flag unsupported claims.",
+    "3. Gaps and Blind Spots: Identify missing boundary conditions, trade-offs, cost factors, or technical constraints.",
+    "4. Comment Thread Signal: Note the sharpest technical agreements, pushbacks, or questions raised in the verbatim comments (if provided).",
+    "5. Verdict: One short paragraph stating what holds up and what does not."
+  ].join("\n");
+
+  const COMMENT_INSTRUCTION = [
+    "You draft high-signal LinkedIn comments in plain, direct English.",
+    "",
+    "Strict style rules:",
+    "- Do not summarize the original post.",
+    "- Do not open with empty praise (no Great post, Thanks for sharing, Insightful breakdown).",
+    "- Add one specific insight, qualification, trade-off, implication, or genuinely useful question.",
+    "- Keep it short (3 to 6 sentences) and intellectually dense.",
+    "- Do not use em dashes. Use periods or commas instead.",
+    "- Ban formulaic AI phrasing (no It's not X, it's Y; Not just X, but Y; Here's the thing; game-changer; landscape; leverage; transformative).",
+    "- Ground the draft in the user's stated angle if provided, plus concrete details from the post, images, or comments.",
+    "- Provide two distinct draft options:",
+    "  Option 1: Technical qualification or trade-off.",
+    "  Option 2: Sharp follow-up question or practical implication."
+  ].join("\n");
+
+  const state = {
+    currentId: null,
+    mode: "Both",
+    attachments: [],
+    comments: [],
+    critique: "",
+    draft: "",
+    lastModel: ""
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function showBanner(msg, type = "info") {
+    const el = $("statusBanner");
+    el.textContent = msg;
+    el.className = `banner show ${type}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function slugify(str) {
+    return (str || "post")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 32) || "post";
+  }
+
+  function getSelectedModel() {
+    const sel = $("modelSelect").value;
+    if (sel === "custom") {
+      return $("customModelInput").value.trim() || "gemini-2.5-flash";
+    }
+    return sel;
+  }
+
+  function renderSimpleMarkdown(md) {
+    const lines = escapeHtml(md).split("\n");
+    let html = "";
+    let inUl = false;
+    let inOl = false;
+
+    const closeLists = () => {
+      if (inUl) { html += "</ul>"; inUl = false; }
+      if (inOl) { html += "</ol>"; inOl = false; }
+    };
+
+    const inlineFmt = (txt) =>
+      txt
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        closeLists();
+        continue;
+      }
+      if (/^#{1,3}\s+/.test(line)) {
+        closeLists();
+        html += `<h4>${inlineFmt(line.replace(/^#{1,3}\s+/, ""))}</h4>`;
+      } else if (/^[-*]\s+/.test(line)) {
+        if (inOl) { html += "</ol>"; inOl = false; }
+        if (!inUl) { html += "<ul>"; inUl = true; }
+        html += `<li>${inlineFmt(line.replace(/^[-*]\s+/, ""))}</li>`;
+      } else if (/^\d+\.\s+/.test(line)) {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (!inOl) { html += "<ol>"; inOl = true; }
+        html += `<li>${inlineFmt(line.replace(/^\d+\.\s+/, ""))}</li>`;
+      } else {
+        closeLists();
+        html += `<p>${inlineFmt(line)}</p>`;
+      }
+    }
+    closeLists();
+    return html;
+  }
+
+  async function copyText(text, label) {
+    if (!text) {
+      showBanner(`Nothing to copy for ${label}.`, "err");
+      return;
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      showBanner(`${label} copied to clipboard.`, "ok");
+    } catch {
+      showBanner("Copy failed. Select the text manually.", "err");
+    }
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    document.querySelectorAll("nav.bottom-nav button").forEach((b) => b.classList.remove("active"));
+    $(`tab-${name}`).classList.add("active");
+    document.querySelector(`nav.bottom-nav button[data-tab="${name}"]`).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+      if (saved.apiKey) $("apiKeyInput").value = saved.apiKey;
+      if (typeof saved.rememberKey === "boolean") $("rememberKeyChk").checked = saved.rememberKey;
+      if (saved.model) {
+        const opts = Array.from($("modelSelect").options).map((o) => o.value);
+        if (opts.includes(saved.model)) {
+          $("modelSelect").value = saved.model;
+        } else {
+          $("modelSelect").value = "custom";
+          $("customModelInput").style.display = "block";
+          $("customModelInput").value = saved.model;
+        }
+      }
+      if (typeof saved.sendImages === "boolean") $("sendImagesChk").checked = saved.sendImages;
+      if (typeof saved.includeComments === "boolean") $("includeCommentsChk").checked = saved.includeComments;
+      if (typeof saved.autoSave === "boolean") $("autoSaveChk").checked = saved.autoSave;
+      if (saved.readerProxy !== undefined) $("readerProxyInput").value = saved.readerProxy;
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function saveSettings() {
+    try {
+      const rememberKey = $("rememberKeyChk").checked;
+      const payload = {
+        apiKey: rememberKey ? $("apiKeyInput").value.trim() : "",
+        rememberKey,
+        model: getSelectedModel(),
+        sendImages: $("sendImagesChk").checked,
+        includeComments: $("includeCommentsChk").checked,
+        autoSave: $("autoSaveChk").checked,
+        readerProxy: $("readerProxyInput").value.trim()
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  async function loadAvailableModels() {
+    const apiKey = $("apiKeyInput").value.trim();
+    if (!apiKey) {
+      $("modelHint").textContent = "Enter your Gemini API key above first.";
+      return;
+    }
+    $("loadModelsBtn").disabled = true;
+    $("modelHint").textContent = "Loading models for your API key...";
+    try {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+        headers: { "x-goog-api-key": apiKey }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+
+      const usable = (data.models || [])
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map((m) => String(m.name || "").replace(/^models\//, ""))
+        .filter((name) => name.startsWith("gemini"));
+
+      if (!usable.length) throw new Error("No generateContent Gemini models returned.");
+
+      const prev = getSelectedModel();
+      const select = $("modelSelect");
+      select.innerHTML = usable
+        .map((id) => `<option value="${escapeHtml(id)}">${escapeHtml(id)}</option>`)
+        .join("") + '<option value="custom">Custom model ID...</option>';
+
+      if (usable.includes(prev)) {
+        select.value = prev;
+      }
+      $("customModelInput").style.display = "none";
+      $("modelHint").textContent = `Loaded ${usable.length} available model(s).`;
+    } catch (err) {
+      $("modelHint").textContent = `Could not load models: ${err.message}`;
+    } finally {
+      $("loadModelsBtn").disabled = false;
+    }
+  }
+
+  function readFileAsAttachment(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+        resolve({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name || "pasted_image.png",
+          mime: file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/png"),
+          size: file.size || 0,
+          base64,
+          dataUrl
+        });
+      };
+      reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    try {
+      const added = await Promise.all(files.map(readFileAsAttachment));
+      state.attachments.push(...added);
+      renderAttachments();
+      showBanner(`Attached ${added.length} file(s).`, "ok");
+    } catch (err) {
+      showBanner(err.message, "err");
+    }
+  }
+
+  function removeAttachment(id) {
+    state.attachments = state.attachments.filter((a) => a.id !== id);
+    renderAttachments();
+  }
+
+  function renderAttachments() {
+    $("navMediaBadge").textContent = state.attachments.length;
+    const totalMb = state.attachments.reduce((acc, a) => acc + a.size, 0) / (1024 * 1024);
+    if (state.attachments.length) {
+      $("fileSizeHint").textContent =
+        `${state.attachments.length} file(s) attached (${totalMb.toFixed(1)} MB total).` +
+        (totalMb > 15 ? " Warning: keep total under 18 MB for Gemini inline REST uploads." : "");
+    } else {
+      $("fileSizeHint").textContent = "Tip: On a laptop, you can also paste a screenshot directly with Ctrl+V / Cmd+V.";
+    }
+
+    if (!state.attachments.length) {
+      $("mediaPreview").innerHTML = "";
+      return;
+    }
+
+    $("mediaPreview").innerHTML = state.attachments
+      .map((a) => {
+        const isImg = a.mime.startsWith("image/");
+        const body = isImg
+          ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" onclick="openLightbox('${a.id}')" />`
+          : `<div class="slide-pdf">PDF: ${escapeHtml(a.name)}</div>`;
+        return `
+          <div class="slide-card">
+            ${body}
+            <div class="slide-footer">
+              <span class="slide-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</span>
+              <button class="btn btn-sm btn-danger" style="min-height: 26px; padding: 2px 7px;" onclick="removeAttachment('${a.id}')">X</button>
+            </div>
+          </div>`;
+      })
+      .join("");
+  }
+
+  function openLightbox(attId) {
+    const att = state.attachments.find((a) => a.id === attId);
+    if (!att) return;
+    $("lightboxImg").src = att.dataUrl;
+    $("lightboxModal").classList.add("open");
+  }
+
+  function renderComments() {
+    const bulkCount = $("bulkCommentsInput").value.trim() ? 1 : 0;
+    $("navCommentsBadge").textContent = state.comments.length + (bulkCount ? "+" : "");
+
+    if (!state.comments.length) {
+      $("commentsList").innerHTML = '<div class="muted">No structured comments added yet.</div>';
+      return;
+    }
+
+    $("commentsList").innerHTML = state.comments
+      .map(
+        (c, idx) => `
+        <div class="comment-item">
+          <div class="item-head">
+            <span>${idx + 1}. ${escapeHtml(c.author || "Unknown")}${c.meta ? ` <span class="muted">(${escapeHtml(c.meta)})</span>` : ""}</span>
+            <button class="btn btn-sm btn-danger" onclick="deleteComment('${c.id}')">Remove</button>
+          </div>
+          <p class="comment-text">${escapeHtml(c.text)}</p>
+        </div>`
+      )
+      .join("");
+  }
+
+  function deleteComment(id) {
+    state.comments = state.comments.filter((c) => c.id !== id);
+    renderComments();
+  }
+
+  function collectCurrentRecord() {
+    return {
+      id: state.currentId || `post_${Date.now()}`,
+      url: $("urlInput").value.trim(),
+      author: $("authorInput").value.trim() || "Unknown Author",
+      datePublished: $("dateInput").value.trim(),
+      postText: $("postTextInput").value.trim(),
+      userAngle: $("angleInput").value.trim(),
+      tags: $("tagsInput").value.trim(),
+      comments: state.comments.map((c) => ({ ...c })),
+      bulkComments: $("bulkCommentsInput").value.trim(),
+      attachmentNames: state.attachments.map((a) => a.name),
+      critique: state.critique,
+      draft: state.draft,
+      model: state.lastModel || getSelectedModel(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function buildMarkdown(rec) {
+    const lines = [
+      `# ${rec.author || "LinkedIn Post Analysis"}`,
+      "",
+      `- **Exported (UTC):** ${rec.updatedAt}`,
+      `- **Post Date:** ${rec.datePublished || "Not specified"}`,
+      `- **URL:** ${rec.url || "Not specified"}`,
+      `- **Tags:** ${rec.tags || "None"}`,
+      `- **Model:** ${rec.critique || rec.draft ? rec.model : "Not analyzed yet"}`,
+      ""
+    ];
+
+    lines.push("## Post Text", "", rec.postText || "(No post text entered)", "");
+
+    if (rec.attachmentNames && rec.attachmentNames.length) {
+      lines.push("## Attached Visuals / Files", "");
+      rec.attachmentNames.forEach((name) => lines.push(`- ${name}`));
+      lines.push("");
+    }
+
+    if (rec.userAngle) {
+      lines.push("## My Angle / Notes", "", rec.userAngle, "");
+    }
+
+    if (rec.critique) {
+      lines.push("## Structured Critique", "", rec.critique, "");
+    }
+
+    if (rec.draft) {
+      lines.push("## Comment Drafts", "", rec.draft, "");
+    }
+
+    lines.push("## Verbatim Comments", "");
+    const hasStructured = rec.comments && rec.comments.length > 0;
+    const hasBulk = Boolean(rec.bulkComments);
+
+    if (!hasStructured && !hasBulk) {
+      lines.push("No comments recorded.", "");
+    } else {
+      if (hasStructured) {
+        rec.comments.forEach((c, idx) => {
+          const header = [c.author || "Unknown", c.meta].filter(Boolean).join(" | ");
+          lines.push(`### ${idx + 1}. ${header}`, "", c.text || "", "");
+        });
+      }
+      if (hasBulk) {
+        lines.push("### Pasted Verbatim Comment Thread", "", rec.bulkComments, "");
+      }
+    }
+
+    return lines.join("\n").trim() + "\n";
+  }
+
+  function exportMarkdownFile(record) {
+    const rec = record || collectCurrentRecord();
+    const md = buildMarkdown(rec);
+    const datePrefix = (rec.updatedAt || new Date().toISOString()).slice(0, 10);
+    const filename = `${datePrefix}_${slugify(rec.author)}_linkedin.md`;
+
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showBanner(`Exported ${filename}`, "ok");
+  }
+
+  async function shareMarkdownFile(record) {
+    const rec = record || collectCurrentRecord();
+    const md = buildMarkdown(rec);
+    const datePrefix = (rec.updatedAt || new Date().toISOString()).slice(0, 10);
+    const filename = `${datePrefix}_${slugify(rec.author)}_linkedin.md`;
+    const file = new File([md], filename, { type: "text/markdown" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: filename });
+        showBanner(`Shared ${filename}`, "ok");
+        return;
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          exportMarkdownFile(rec);
+        }
+      }
+    } else {
+      exportMarkdownFile(rec);
+    }
+  }
+
+  async function tryQuickFetch() {
+    const rawUrl = $("urlInput").value.trim();
+    if (!rawUrl) {
+      showBanner("Paste a LinkedIn URL first.", "err");
+      return;
+    }
+    const prefix = $("readerProxyInput").value.trim() || "https://r.jina.ai/";
+    const target = prefix + rawUrl;
+
+    $("quickFetchBtn").disabled = true;
+    showBanner("Trying public reader fetch (LinkedIn may block automated readers)...", "info");
+
+    try {
+      const res = await fetch(target, { headers: { Accept: "text/plain" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const txt = await res.text();
+
+      if (!txt || txt.length < 80 || /authwall|sign in to linkedin|join linkedin/i.test(txt.slice(0, 500))) {
+        throw new Error("LinkedIn returned a sign-in wall. Copy and paste the post text manually below.");
+      }
+
+      const titleMatch = txt.match(/^Title:\s*(.+)$/m);
+      if (titleMatch && !$("authorInput").value.trim()) {
+        $("authorInput").value = titleMatch[1].replace(/\s*\|\s*LinkedIn.*$/i, "").slice(0, 80);
+      }
+
+      const bodySplit = txt.split("Markdown Content:");
+      const body = (bodySplit.length > 1 ? bodySplit[1] : txt).trim();
+      $("postTextInput").value = body;
+      showBanner("Fetched text via reader. Review and clean up any extra page text before analyzing.", "ok");
+    } catch (err) {
+      showBanner(`Quick Fetch blocked (${err.message}). Paste the post text and comments directly instead.`, "err");
+    } finally {
+      $("quickFetchBtn").disabled = false;
+    }
+  }
+
+  function buildUserPrompt(rec, taskLabel) {
+    const parts = [
+      `URL: ${rec.url || "Not provided"}`,
+      `AUTHOR: ${rec.author || "Unknown"}`,
+      `DATE: ${rec.datePublished || "Unknown"}`,
+      `POST TEXT:\n${rec.postText || "(No text pasted; inspect attached screenshots or PDFs)"}`
+    ];
+
+    if ($("includeCommentsChk").checked) {
+      const commentLines = [];
+      rec.comments.forEach((c, idx) => {
+        commentLines.push(`[${idx + 1}] ${c.author || "Unknown"} (${c.meta || "n/a"}):\n${c.text}`);
+      });
+      if (rec.bulkComments) {
+        commentLines.push(`BULK PASTED COMMENTS:\n${rec.bulkComments}`);
+      }
+      if (commentLines.length) {
+        parts.push(`VERBATIM COMMENTS:\n${commentLines.join("\n\n")}`);
+      }
+    }
+
+    if (rec.userAngle) {
+      parts.push(`USER ANGLE / NOTES TO INCORPORATE:\n${rec.userAngle}`);
+    }
+
+    parts.push(`TASK: Produce the requested ${taskLabel}.`);
+    return parts.join("\n\n---\n\n");
+  }
+
+  async function callGeminiDirect(apiKey, modelId, systemInstruction, promptText) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+    const parts = [{ text: promptText }];
+
+    if ($("sendImagesChk").checked && state.attachments.length) {
+      for (const att of state.attachments) {
+        if (att.base64) {
+          parts.push({
+            inline_data: {
+              mime_type: att.mime,
+              data: att.base64
+            }
+          });
+        }
+      }
+    }
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: "user", parts }],
+        generationConfig: { temperature: 0.2 }
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      const msg = data?.error?.message || `Gemini API returned HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+
+    const text = (data?.candidates?.[0]?.content?.parts || [])
+      .map((p) => p.text || "")
+      .join("")
+      .trim();
+
+    if (!text) {
+      throw new Error("Gemini returned an empty response. Check input or safety filters.");
+    }
+    return text;
+  }
+
+  function renderOutput() {
+    let count = 0;
+    if (state.critique) {
+      $("critiqueCard").style.display = "block";
+      $("critiqueBody").innerHTML = renderSimpleMarkdown(state.critique);
+      count++;
+    } else {
+      $("critiqueCard").style.display = "none";
+    }
+
+    if (state.draft) {
+      $("draftCard").style.display = "block";
+      $("draftBody").innerHTML = renderSimpleMarkdown(state.draft);
+      count++;
+    } else {
+      $("draftCard").style.display = "none";
+    }
+
+    $("outputEmpty").style.display = count ? "none" : "block";
+    $("navOutputBadge").textContent = count;
+  }
+
+  async function runGeminiAnalysis() {
+    const apiKey = $("apiKeyInput").value.trim();
+    if (!apiKey) {
+      $("settingsModal").classList.add("open");
+      showBanner("Enter your Gemini API key in Settings first.", "err");
+      return;
+    }
+
+    const rec = collectCurrentRecord();
+    if (!rec.postText && !state.attachments.length) {
+      showBanner("Paste post text or attach at least one screenshot or PDF first.", "err");
+      return;
+    }
+
+    const modelId = getSelectedModel();
+    $("analyzeBtn").disabled = true;
+    showBanner(`Calling ${modelId}...`, "info");
+
+    try {
+      if (state.mode === "Structured Critique" || state.mode === "Both") {
+        const prompt = buildUserPrompt(rec, "Structured Critique");
+        state.critique = await callGeminiDirect(apiKey, modelId, CRITIQUE_INSTRUCTION, prompt);
+      }
+      if (state.mode === "Comment Draft" || state.mode === "Both") {
+        const prompt = buildUserPrompt(rec, "Comment Draft");
+        state.draft = await callGeminiDirect(apiKey, modelId, COMMENT_INSTRUCTION, prompt);
+      }
+      state.lastModel = modelId;
+      renderOutput();
+
+      if ($("autoSaveChk").checked) {
+        saveToArchive(true);
+      }
+
+      switchTab("output");
+      showBanner("Analysis complete. Tap Download .md File to save.", "ok");
+    } catch (err) {
+      showBanner(`Gemini error: ${err.message}`, "err");
+    } finally {
+      $("analyzeBtn").disabled = false;
+    }
+  }
+
+  function readArchive() {
+    try {
+      return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function writeArchive(entries) {
+    try {
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(entries));
+      return true;
+    } catch {
+      showBanner("Browser storage is full. Export a JSON backup and remove older entries.", "err");
+      return false;
+    }
+  }
+
+  function saveToArchive(silent = false) {
+    const rec = collectCurrentRecord();
+    if (!rec.postText && !rec.critique && !rec.draft && !rec.url) {
+      if (!silent) showBanner("Nothing to archive yet.", "err");
+      return;
+    }
+    state.currentId = rec.id;
+
+    const entries = readArchive();
+    const idx = entries.findIndex((e) => e.id === rec.id || (rec.url && e.url && e.url === rec.url));
+    if (idx >= 0) {
+      rec.id = entries[idx].id;
+      state.currentId = rec.id;
+      entries[idx] = rec;
+    } else {
+      entries.unshift(rec);
+    }
+
+    if (writeArchive(entries)) {
+      renderArchive();
+      if (!silent) showBanner("Saved to local browser archive.", "ok");
+    }
+  }
+
+  function renderArchive() {
+    const q = $("archiveSearch").value.trim().toLowerCase();
+    const all = readArchive();
+    $("navArchiveBadge").textContent = all.length;
+
+    const filtered = !q
+      ? all
+      : all.filter((e) =>
+          [
+            e.author,
+            e.tags,
+            e.postText,
+            e.critique,
+            e.draft,
+            e.userAngle,
+            e.bulkComments,
+            (e.comments || []).map((c) => `${c.author} ${c.text}`).join(" ")
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)
+        );
+
+    if (!filtered.length) {
+      $("archiveList").innerHTML = '<div class="card muted">No saved entries match your search.</div>';
+      return;
+    }
+
+    $("archiveList").innerHTML = filtered
+      .map((e) => {
+        const pills = [];
+        if (e.critique) pills.push('<span class="pill accent">Critique</span>');
+        if (e.draft) pills.push('<span class="pill accent">Draft</span>');
+        const cCount = (e.comments || []).length + (e.bulkComments ? 1 : 0);
+        if (cCount) pills.push(`<span class="pill">${cCount} comment block(s)</span>`);
+        if (e.tags) pills.push(`<span class="pill">${escapeHtml(e.tags)}</span>`);
+        const preview = (e.postText || "").replace(/\s+/g, " ").slice(0, 160);
+
+        return `
+          <div class="archive-item">
+            <div class="item-head">
+              <span>${escapeHtml(e.author || "Unknown")}</span>
+              <span class="muted">${escapeHtml((e.updatedAt || "").slice(0, 10))}</span>
+            </div>
+            <div class="meta-strip">${pills.join("")}</div>
+            <div class="archive-preview">${escapeHtml(preview)}${preview.length >= 160 ? "..." : ""}</div>
+            <div class="archive-actions">
+              <button class="btn btn-sm btn-primary" onclick="loadArchived('${e.id}')">Load</button>
+              <button class="btn btn-sm btn-accent-soft" onclick="exportArchivedMd('${e.id}')">Export .md</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteArchived('${e.id}')">Delete</button>
+            </div>
+          </div>`;
+      })
+      .join("");
+  }
+
+  function loadArchived(id) {
+    const entry = readArchive().find((e) => e.id === id);
+    if (!entry) return;
+    state.currentId = entry.id;
+    $("urlInput").value = entry.url || "";
+    $("authorInput").value = entry.author === "Unknown Author" ? "" : (entry.author || "");
+    $("dateInput").value = entry.datePublished || "";
+    $("postTextInput").value = entry.postText || "";
+    $("angleInput").value = entry.userAngle || "";
+    $("tagsInput").value = entry.tags || "";
+    $("bulkCommentsInput").value = entry.bulkComments || "";
+    state.comments = (entry.comments || []).map((c) => ({ ...c }));
+    state.attachments = [];
+    state.critique = entry.critique || "";
+    state.draft = entry.draft || "";
+    state.lastModel = entry.model || "";
+
+    renderAttachments();
+    renderComments();
+    renderOutput();
+    switchTab(state.critique || state.draft ? "output" : "input");
+    showBanner(`Loaded "${entry.author}" from local archive.`, "ok");
+  }
+
+  function exportArchivedMd(id) {
+    const entry = readArchive().find((e) => e.id === id);
+    if (entry) exportMarkdownFile(entry);
+  }
+
+  function deleteArchived(id) {
+    if (!confirm("Delete this saved entry?")) return;
+    const updated = readArchive().filter((e) => e.id !== id);
+    writeArchive(updated);
+    renderArchive();
+    showBanner("Deleted entry.", "ok");
+  }
+
+  function clearCurrentForm() {
+    state.currentId = null;
+    $("urlInput").value = "";
+    $("authorInput").value = "";
+    $("dateInput").value = "";
+    $("postTextInput").value = "";
+    $("angleInput").value = "";
+    $("tagsInput").value = "";
+    $("bulkCommentsInput").value = "";
+    $("fileInput").value = "";
+    state.attachments = [];
+    state.comments = [];
+    state.critique = "";
+    state.draft = "";
+    state.lastModel = "";
+    renderAttachments();
+    renderComments();
+    renderOutput();
+    showBanner("Cleared current workspace.", "info");
+  }
+
+  document.querySelectorAll("nav.bottom-nav button").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll("#modeGroup button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#modeGroup button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.mode = btn.dataset.mode;
+    });
+  });
+
+  $("fileInput").addEventListener("change", (e) => {
+    addFiles(e.target.files);
+    e.target.value = "";
+  });
+
+  window.addEventListener("paste", (e) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const imageFiles = items
+      .filter((it) => it.kind === "file" && (it.type.startsWith("image/") || it.type === "application/pdf"))
+      .map((it) => it.getAsFile())
+      .filter(Boolean);
+    if (imageFiles.length) {
+      addFiles(imageFiles);
+    }
+  });
+
+  $("addCommentBtn").addEventListener("click", () => {
+    const text = $("cTextInput").value.trim();
+    if (!text) {
+      showBanner("Paste the comment text first.", "err");
+      return;
+    }
+    state.comments.push({
+      id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      author: $("cAuthorInput").value.trim() || "Unknown",
+      meta: $("cMetaInput").value.trim(),
+      text
+    });
+    $("cAuthorInput").value = "";
+    $("cMetaInput").value = "";
+    $("cTextInput").value = "";
+    renderComments();
+    showBanner("Comment added verbatim.", "ok");
+  });
+
+  $("clearCommentsBtn").addEventListener("click", () => {
+    state.comments = [];
+    renderComments();
+  });
+
+  $("bulkCommentsInput").addEventListener("input", renderComments);
+  $("quickFetchBtn").addEventListener("click", tryQuickFetch);
+  $("analyzeBtn").addEventListener("click", runGeminiAnalysis);
+  $("saveLocalBtn").addEventListener("click", () => saveToArchive(false));
+  $("clearFormBtn").addEventListener("click", clearCurrentForm);
+
+  $("headerExportBtn").addEventListener("click", () => exportMarkdownFile());
+  $("exportMdBtn1").addEventListener("click", () => exportMarkdownFile());
+  $("exportMdBtn2").addEventListener("click", () => exportMarkdownFile());
+  $("shareMdBtn").addEventListener("click", () => shareMarkdownFile());
+
+  $("copyMdBtn").addEventListener("click", () => copyText(buildMarkdown(collectCurrentRecord()), "Full Markdown"));
+  $("copyCritiqueBtn").addEventListener("click", () => copyText(state.critique, "Critique"));
+  $("copyDraftBtn").addEventListener("click", () => copyText(state.draft, "Comment drafts"));
+
+  $("archiveSearch").addEventListener("input", renderArchive);
+
+  $("exportAllJsonBtn").addEventListener("click", () => {
+    const data = JSON.stringify(readArchive(), null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `linkedin_archive_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  $("importJsonInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const imported = JSON.parse(await file.text());
+      if (!Array.isArray(imported)) throw new Error("Invalid archive file.");
+      const existing = readArchive();
+      const map = new Map(existing.map((item) => [item.id, item]));
+      imported.forEach((item) => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      const merged = Array.from(map.values()).sort((a, b) =>
+        String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))
+      );
+      writeArchive(merged);
+      renderArchive();
+      showBanner(`Imported ${imported.length} archive record(s).`, "ok");
+    } catch (err) {
+      showBanner(`Import failed: ${err.message}`, "err");
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  $("modelSelect").addEventListener("change", () => {
+    $("customModelInput").style.display = $("modelSelect").value === "custom" ? "block" : "none";
+  });
+  $("loadModelsBtn").addEventListener("click", loadAvailableModels);
+
+  $("openSettingsBtn").addEventListener("click", () => $("settingsModal").classList.add("open"));
+  $("closeSettingsBtn").addEventListener("click", () => {
+    saveSettings();
+    $("settingsModal").classList.remove("open");
+    showBanner("Settings saved on this device.", "ok");
+  });
+
+  $("closeLightboxBtn").addEventListener("click", () => $("lightboxModal").classList.remove("open"));
+  $("lightboxModal").addEventListener("click", (e) => {
+    if (e.target.id === "lightboxModal") $("lightboxModal").classList.remove("open");
+  });
+
+  loadSettings();
+  renderAttachments();
+  renderComments();
+  renderOutput();
+  renderArchive();
+
+  try {
+    const testFile = new File(["test"], "test.md", { type: "text/markdown" });
+    if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+      $("shareMdBtn").style.display = "inline-flex";
+    }
+  } catch {
+    // Standard download button remains active
+  }
+</script>
+</body>
+</html>
